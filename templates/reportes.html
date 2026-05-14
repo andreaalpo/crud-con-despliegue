@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes XML{% endblock %}
+
+{% block content %}
+  <section class="stats-grid">
+    <article class="stat-card">
+      <span class="stat-card__label">Productos analizados</span>
+      <strong>{{ product_count }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-card__label">Valor total del inventario</span>
+      <strong>{{ total_value|currency }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-card__label">Productos con stock bajo</span>
+      <strong>{{ low_stock_products|length }}</strong>
+    </article>
+  </section>
+
+  <section class="layout-grid">
+    <article class="panel">
+      <div class="panel__header">
+        <h2>Arbol XML</h2>
+        <p>Visualizacion del XML generado a partir del inventario almacenado.</p>
+      </div>
+      <div id="xml-tree" class="xml-tree-container"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <h2>Resumen por categoria</h2>
+        <p>Porcentaje del valor total del inventario por categoria.</p>
+      </div>
+
+      <div class="progress-list">
+        {% for item in category_breakdown %}
+          <div class="progress-card">
+            <div class="progress-card__header">
+              <strong>{{ item.name }}</strong>
+              <span>{{ "%.2f"|format(item.percentage) }}%</span>
+            </div>
+            <div class="progress-bar">
+              <span style="width: {{ item.percentage }}%"></span>
+            </div>
+            <small>Aporta {{ item.value|currency }} del valor total.</small>
+          </div>
+        {% else %}
+          <p class="empty-state">No hay categorias para analizar.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="layout-grid">
+    <article class="panel">
+      <div class="panel__header">
+        <h2>XML serializado</h2>
+        <p>Codigo XML que alimenta el arbol visual.</p>
+      </div>
+      <pre class="code-block">{{ xml_string }}</pre>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <h2>Alertas academicas</h2>
+        <p>Funcionalidad extra para identificar rapidamente productos con poca existencia.</p>
+      </div>
+
+      <ul class="alert-list">
+        {% for product in low_stock_products %}
+          <li>
+            <strong>{{ product.name }}</strong> en <span>{{ product.category }}</span> con {{ product.stock }} unidades.
+          </li>
+        {% else %}
+          <li>No existen productos con stock bajo actualmente.</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </section>
+
+  <textarea id="xml-data" hidden>{{ xml_string }}</textarea>
+  <script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+{% endblock %}
